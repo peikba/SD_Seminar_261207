@@ -3,6 +3,8 @@ page 50113 "CSD Seminar Registration List"
     // CSD1.00 - 2018-01-01 - D. E. Veloper
     //   Chapter 6 - Lab 3
     //     - Created new page
+    //   Chapter 7 - Lab 5-8
+    //     - Added Post Action  
 
     Caption = 'Seminar Registration List';
     CardPageID = "CSD Seminar Registration";
@@ -10,7 +12,6 @@ page 50113 "CSD Seminar Registration List"
     PageType = List;
     SourceTable = "CSD Seminar Reg. Header";
     UsageCategory = lists;
-    ApplicationArea = All;
 
     layout
     {
@@ -46,7 +47,7 @@ page 50113 "CSD Seminar Registration List"
                 {
                     ApplicationArea = All;
                 }
-                field("Room Code"; Rec."Room Code")
+                field("Room Resource No."; Rec."Room Resource No.")
                 {
                     ApplicationArea = All;
                 }
@@ -81,12 +82,30 @@ page 50113 "CSD Seminar Registration List"
                     RunPageView = where("Table Name" = Const("CSD Seminar Registration"));
                     ApplicationArea = All;
                 }
+                action("Import Courses")
+                {
+                    Caption = 'Import Courses';
+                    Image = Import;
+                    RunObject = Codeunit "CSD Import Courses Rest";
+                    ApplicationArea = All;
+                }
                 action("Charges")
                 {
                     Caption = 'Charges';
                     Image = Costs;
                     RunObject = Page "CSD Seminar Charges";
                     RunPageLink = "Document No." = Field("No.");
+                    ApplicationArea = All;
+                }
+                action("Post")
+                {
+                    Caption = 'Post';
+                    Image = PostDocument;
+                    Promoted = true;
+
+                    PromotedCategory = Process;
+                    ShortcutKey = F9;
+                    RunObject = codeunit "CSD Seminar-Post (Yes/No)";
                     ApplicationArea = All;
                 }
             }

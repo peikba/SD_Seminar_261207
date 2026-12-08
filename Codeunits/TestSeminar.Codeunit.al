@@ -78,8 +78,8 @@ codeunit 50145 "CSD Test Seminar"
             exit;
         end else
             inSeminarReg.Validate("Seminar No.", 'SOLDEV');
-        inSeminarReg.Validate("Instructor Code", 'INSTR');
-        inSeminarReg.Validate("Room Code", 'Room 01');
+        inSeminarReg.Validate("Instructor Resource No.", 'INSTR');
+        inSeminarReg.Validate("Room Resource No.", 'Room 01');
         inSeminarReg.Modify();
 
         inSeminarRegLine."Document No." := inSeminarReg."No.";

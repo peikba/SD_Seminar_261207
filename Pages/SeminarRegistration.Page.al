@@ -3,11 +3,12 @@ page 50110 "CSD Seminar Registration"
     // CSD1.00 - 2018-01-01 - D. E. Veloper
     //   Chapter 6 - Lab 3-1
     //     - Created new page
+    //   Chapter 7 - Lab 5-8
+    //     - Added Post Action  
 
     Caption = 'Seminar Registration';
-    PageType = Card;
+    PageType = Document;
     SourceTable = "CSD Seminar Reg. Header";
-    UsageCategory = tasks;
 
     layout
     {
@@ -19,10 +20,11 @@ page 50110 "CSD Seminar Registration"
                 {
                     AssistEdit = true;
                     ApplicationArea = All;
+
                     trigger OnAssistEdit();
                     begin
                         if Rec.AssistEdit(xRec) then
-                            CurrPage.update;
+                            CurrPage.Update();
                     end;
                 }
                 field("Starting Date"; Rec."Starting Date")
@@ -37,7 +39,7 @@ page 50110 "CSD Seminar Registration"
                 {
                     ApplicationArea = All;
                 }
-                field("Instructor Code"; Rec."Instructor Code")
+                field("Instructor Resource No."; Rec."Instructor Resource No.")
                 {
                     ApplicationArea = All;
                 }
@@ -70,14 +72,15 @@ page 50110 "CSD Seminar Registration"
                     ApplicationArea = All;
                 }
             }
-            part(Lines;"CSD Seminar Reg. Subpage")
+            part(SeminarRegistrationLines; "CSD Seminar Reg. Subpage")
             {
-                ApplicationArea = All;
+                Caption = 'Lines';
                 SubPageLink = "Document No." = field("No.");
+                ApplicationArea = All;
             }
             group("Seminar Room")
             {
-                field("Room Code"; Rec."Room Code")
+                field("Room Resource No."; Rec."Room Resource No.")
                 {
                     ApplicationArea = All;
                 }
@@ -130,9 +133,16 @@ page 50110 "CSD Seminar Registration"
         {
             part("Seminar Details FactBox"; "CSD Seminar Details FactBox")
             {
-                ApplicationArea = All;
                 SubPageLink = "No." = field("Seminar No.");
+                ApplicationArea = All;
             }
+            part("Customer Details FactBox"; "Customer Details FactBox")
+            {
+                Provider = SeminarRegistrationLines;
+                SubPageLink = "No." = field("Bill-to Customer No.");
+                ApplicationArea = All;
+            }
+
             systempart("Links"; Links)
             {
                 ApplicationArea = All;
@@ -157,7 +167,7 @@ page 50110 "CSD Seminar Registration"
                     Image = Comment;
                     RunObject = Page "Comment Sheet";
                     RunPageLink = "No." = Field("No.");
-                    RunPageView = where("Table Name" = Const("CSD Seminar Registration"));
+                    RunPageView = where("Table Name" = const("CSD Seminar Registration"));
                     ApplicationArea = All;
                 }
                 action("Charges")
@@ -168,6 +178,25 @@ page 50110 "CSD Seminar Registration"
                     RunPageLink = "Document No." = Field("No.");
                     ApplicationArea = All;
                 }
+            }
+        }
+        area(Processing)
+        {
+            action("Post")
+            {
+                Caption = 'Post';
+                Image = PostDocument;
+                Promoted = true;
+
+                PromotedCategory = Process;
+                ShortcutKey = F9;
+                ApplicationArea = All;
+
+                trigger OnAction()
+                begin
+                    Codeunit.Run(codeunit::"CSD Seminar-Post (Yes/No)", Rec);
+                    CurrPage.Update(false);
+                end;
             }
         }
     }
