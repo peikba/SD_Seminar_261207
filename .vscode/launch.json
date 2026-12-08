@@ -9,7 +9,7 @@
             "server": "http://localhost",
             "serverInstance": "BC290",
             "authentication": "Windows",
-            "startupObjectId": 50102,
+            "startupObjectId": 50113,
             "startupObjectType": "Page",
             "breakOnError": "All",
             "launchBrowser": true,
@@ -17,7 +17,7 @@
             "enableSqlInformationDebugger": true,
             "tenant": "default",
             "usePublicURLFromServer": true,
-            "schemaUpdateMode": "Recreate"
+            "schemaUpdateMode": "Synchronize"
         }
     ]
 }

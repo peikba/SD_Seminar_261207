@@ -32,6 +32,7 @@
     "allowDownloadingSource": true,
     "includeSourceInSymbolFile": true
   },
+  "preprocessorSymbols": ["CLEAN25"],
   "runtime": "18.0",
   "features": [
     "NoImplicitWith",
