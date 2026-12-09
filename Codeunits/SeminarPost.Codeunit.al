@@ -5,18 +5,19 @@ codeunit 50100 "CSD Seminar-Post"
     //     - Created new codeunit
 
     TableNo = "CSD Seminar Reg. Header";
-    ;
 
     trigger OnRun();
+    var
+        ChargeType: Option Instructor,Room,Participant,Charge;
     begin
         ClearAll();
         SeminarRegHeader := Rec;
-        #pragma warning disable AL0606
+#pragma warning disable AL0606
         with SeminarRegHeader do begin
             TestField("Posting Date");
             TestField("Document Date");
             TestField("Seminar No.");
-            TestField(Duration);
+            TestField("Duration");
             TestField("Instructor Resource No.");
             TestField("Room Resource No.");
             TestField(Status, Status::Closed);
@@ -38,6 +39,7 @@ codeunit 50100 "CSD Seminar-Post"
             end;
             SeminarRegLine.LockTable();
             SourceCodeSetup.Get();
+            SourceCodeSetup.TestField("CSD Seminar");
             SourceCode := SourceCodeSetup."CSD Seminar";
             PstdSeminarRegHeader.Init();
             PstdSeminarRegHeader.TransferFields(SeminarRegHeader);
@@ -69,7 +71,7 @@ codeunit 50100 "CSD Seminar-Post"
                     end;
 
                     // Post seminar entry 
-                    PostSeminarJnlLine(2); // Participant
+                    PostSeminarJnlLine(ChargeType::Participant); 
 
                     // Insert()  posted seminar registration line 
                     PstdSeminarRegLine.Init();

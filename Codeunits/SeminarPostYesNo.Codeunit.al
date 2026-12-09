@@ -5,7 +5,6 @@ codeunit 50101 "CSD Seminar-Post (Yes/No)"
     //     - Created new codeunit
 
     TableNo = "CSD Seminar Reg. Header";
-    ;
 
     trigger OnRun();
     begin

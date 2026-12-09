@@ -10,7 +10,7 @@ codeunit 50147 "CSD Import Courses Rest"
         ContentTypeTxt: label 'application/x-www-form-urlencoded',locked=true;
         UseridTxt: Label 'Course',locked=true;
         PasswordTxt: Label 'Course!23',locked=true;
-        EndPoint: label 'http://ba-consult.dk:7248/BC150_NavUser/OData/Company(''CRONUS%20International%20Ltd.'')/Courses',Locked=true;
+        EndPoint: label 'https://ba-consult.dk:7248/BC150_NavUser/OData/Company(''CRONUS%20International%20Ltd.'')/Courses',Locked=true;
 
     begin
         AuthText := StrSubstNo('%1:%2', UserIdTxt, PasswordTxt);
