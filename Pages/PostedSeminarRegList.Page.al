@@ -96,6 +96,25 @@ page 50136 "CSD Posted Seminar Reg. List"
                 }
             }
         }
+        area(Processing)
+        {
+            action("Navigate")
+            {
+                Caption = 'Find Entries';
+                Image = Navigate;
+                Promoted = true;
+                PromotedCategory = Process;
+                ApplicationArea = All;
+
+                trigger OnAction();
+                var
+                    Navigate: page Navigate;
+                begin
+                    Navigate.SetDoc(Rec."Posting Date", Rec."No.");
+                    Navigate.Run();
+                end;
+            }
+        }
     }
 }
 

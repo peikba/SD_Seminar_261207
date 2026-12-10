@@ -3,60 +3,71 @@ table 50110 "CSD Seminar Reg. Header"
     // CSD1.00 - 2018-01-01 - D. E. Veloper
     //   Chapter 6 - Lab 1-3 & Lab 1-4
     //     - Created new table
+    //   Chapter 8 - Lab 2-3
+    //     - Added LookupId and DrillDownPageId
+    //   Chapter 9 - Lab 1-1
+    //     - Added Field "No. Printed"
+    Caption = 'Seminar Registration Header';
+    LookupPageId = "CSD Posted Seminar Reg. List";
+    DrillDownPageId = "CSD Posted Seminar Reg. List";
 
-
-    fields
+    Fields
     {
-        field(1; "No."; Code[20])
+        Field(1; "No."; Code[20])
         {
+            Caption = 'No.';
             DataClassification = AccountData;
+
             trigger OnValidate();
             begin
                 if "No." <> xRec."No." then begin
-                    SeminarSetup.Get;
+                    SeminarSetup.Get();
 #if CLEAN25
                     NoSeries.TestManual(SeminarSetup."Seminar Registration Nos.");
 #else
                     NoSeriesMgt.TestManual(SeminarSetup."Seminar Registration Nos.");
-#endif     
+#endif  
                     "No. Series" := '';
                 end;
             end;
         }
-        field(2; "Starting Date"; Date)
+        Field(2; "Starting Date"; Date)
         {
+            Caption = 'Starting Date';
             DataClassification = AccountData;
+
             trigger OnValidate();
             begin
                 if "Starting Date" <> xRec."Starting Date" then
                     TestField(Status, Status::Planning);
             end;
         }
-        field(3; "Seminar No."; Code[20])
+        Field(3; "Seminar No."; Code[20])
         {
+            Caption = 'Seminar No.';
             TableRelation = "CSD Seminar";
             DataClassification = AccountData;
 
             trigger OnValidate();
             begin
                 if "Seminar No." <> xRec."Seminar No." then begin
-                    SeminarRegLine.Reset;
+                    SeminarRegLine.Reset();
                     SeminarRegLine.SetRange("Document No.", "No.");
                     SeminarRegLine.SetRange(Registered, true);
-                    if not SeminarRegLine.Isempty then
+                    if not SeminarRegLine.IsEmpty() then
                         Error(
-                          Text002,
-                          FieldCaption("Seminar No."),
-                          SeminarRegLine.TableCaption,
-                          SeminarRegLine.FieldCaption(Registered),
-                          true);
+                      Text002,
+                      FieldCaption("Seminar No."),
+                      SeminarRegLine.TableCaption(),
+                      SeminarRegLine.FieldCaption(Registered),
+                      true);
 
                     Seminar.Get("Seminar No.");
                     Seminar.TestField(Blocked, false);
                     Seminar.TestField("Gen. Prod. Posting Group");
                     Seminar.TestField("VAT Prod. Posting Group");
                     "Seminar Name" := Seminar.Name;
-                    Duration := Seminar."Seminar Duration";
+                    "Duration" := Seminar."Seminar Duration";
                     "Seminar Price" := Seminar."Seminar Price";
                     "Gen. Prod. Posting Group" := Seminar."Gen. Prod. Posting Group";
                     "VAT Prod. Posting Group" := Seminar."VAT Prod. Posting Group";
@@ -65,47 +76,56 @@ table 50110 "CSD Seminar Reg. Header"
                 end;
             end;
         }
-        field(4; "Seminar Name"; Text[50])
+        Field(4; "Seminar Name"; Text[50])
         {
+            Caption = 'Seminar Name';
             DataClassification = AccountData;
         }
-        field(5; "Instructor Resource No."; Code[10])
+        Field(5; "Instructor Resource No."; Code[20])
         {
+            Caption = 'Instructor Resource No.';
             TableRelation = Resource where(Type = const(Person));
             DataClassification = AccountData;
+
             trigger OnValidate();
             begin
-                CalcFields("Instructor Name");
+                CALCFieldS("Instructor Name");
             end;
         }
-        field(6; "Instructor Name"; Text[100])
+        Field(6; "Instructor Name"; Text[100])
         {
+            Caption = 'Instructor Name';
             CalcFormula = Lookup(Resource.Name where("No." = Field("Instructor Resource No."),
                                                       Type = const(Person)));
             Editable = false;
             FieldClass = FlowField;
         }
-        field(7; Status; Option)
+        Field(7; Status; Option)
         {
+            Caption = 'Status';
             OptionCaption = 'Planning,Registration,Closed,Canceled';
             OptionMembers = Planning,Registration,Closed,Canceled;
             DataClassification = AccountData;
         }
-        field(8; Duration; Decimal)
+        Field(8; Duration; Decimal)
         {
+            Caption = 'Duration';
             DecimalPlaces = 0 : 1;
             DataClassification = AccountData;
         }
-        field(9; "Maximum Participants"; Integer)
+        Field(9; "Maximum Participants"; Integer)
         {
+            Caption = 'Maximum Participants';
             DataClassification = AccountData;
         }
-        field(10; "Minimum Participants"; Integer)
+        Field(10; "Minimum Participants"; Integer)
         {
+            Caption = 'Minimum Participants';
             DataClassification = AccountData;
         }
-        field(11; "Room Resource No."; Code[10])
+        Field(11; "Room Resource No."; Code[20])
         {
+            Caption = 'Room Resource No.';
             TableRelation = Resource where(Type = const(Machine));
             DataClassification = AccountData;
 
@@ -120,7 +140,7 @@ table 50110 "CSD Seminar Reg. Header"
                     "Room County" := '';
                     "Room Country/Reg. Code" := '';
                 end else begin
-                    SeminarRoom.GET("Room Resource No.");
+                    SeminarRoom.Get("Room Resource No.");
                     "Room Name" := SeminarRoom.Name;
                     "Room Address" := SeminarRoom.Address;
                     "Room Address 2" := SeminarRoom."Address 2";
@@ -129,65 +149,72 @@ table 50110 "CSD Seminar Reg. Header"
                     "Room County" := SeminarRoom.County;
                     "Room Country/Reg. Code" := SeminarRoom."Country/Region Code";
 
-                    if (CurrFieldNo <> 0) then begin
+                    if (CurrFieldNo <> 0) then
                         if (SeminarRoom."CSD Maximum Participants" <> 0) and
                            (SeminarRoom."CSD Maximum Participants" < "Maximum Participants")
-                        then begin
+                        then
                             if Confirm(Text004, true,
-                                 "Maximum Participants",
-                                 SeminarRoom."CSD Maximum Participants",
-                                 FieldCaption("Maximum Participants"),
-                                 "Maximum Participants",
-                                 SeminarRoom."CSD Maximum Participants")
-                            then
+                               "Maximum Participants",
+                               SeminarRoom."CSD Maximum Participants",
+                               FieldCaption("Maximum Participants"),
+                               "Maximum Participants",
+                               SeminarRoom."CSD Maximum Participants")
+                          then
                                 "Maximum Participants" := SeminarRoom."CSD Maximum Participants";
-                        end;
-                    end;
                 end;
             end;
         }
-        field(12; "Room Name"; Text[30])
+        Field(12; "Room Name"; Text[30])
         {
+            Caption = 'Room Name';
             DataClassification = AccountData;
         }
-        field(13; "Room Address"; Text[30])
+        Field(13; "Room Address"; Text[30])
         {
+            Caption = 'Room Address';
             DataClassification = AccountData;
         }
-        field(14; "Room Address 2"; Text[30])
+        Field(14; "Room Address 2"; Text[30])
         {
+            Caption = 'Room Address 2';
             DataClassification = AccountData;
         }
-        field(15; "Room Post Code"; Code[20])
+        Field(15; "Room Post Code"; Code[20])
         {
+            Caption = 'Room Post Code';
             TableRelation = "Post Code".Code;
             ValidateTableRelation = false;
             DataClassification = AccountData;
 
             trigger OnValidate();
             begin
-                PostCode.ValidatePostCode("Room City", "Room Post Code", "Room County", "Room Country/Reg. Code", (CurrFieldNo <> 0) and GuiAllowed);
+                PostCode.ValidatePostCode("Room City", "Room Post Code", "Room County", "Room Country/Reg. Code", (CurrFieldNo <> 0) and GuiAllowed());
             end;
         }
-        field(16; "Room City"; Text[30])
+        Field(16; "Room City"; Text[30])
         {
+            Caption = 'Room City';
             DataClassification = AccountData;
+
             trigger OnValidate();
             begin
-                PostCode.ValidateCity("Room City", "Room Post Code", "Room County", "Room Country/Reg. Code", (CurrFieldNo <> 0) and GuiAllowed);
+                PostCode.ValidateCity("Room City", "Room Post Code", "Room County", "Room Country/Reg. Code", (CurrFieldNo <> 0) and GuiAllowed());
             end;
         }
-        field(17; "Room Country/Reg. Code"; Code[10])
+        Field(17; "Room Country/Reg. Code"; Code[10])
         {
+            Caption = 'Room Country/Reg. Code';
             TableRelation = "Country/Region";
             DataClassification = AccountData;
         }
-        field(18; "Room County"; Text[30])
+        Field(18; "Room County"; Text[30])
         {
+            Caption = 'Room County';
             DataClassification = AccountData;
         }
-        field(19; "Seminar Price"; Decimal)
+        Field(19; "Seminar Price"; Decimal)
         {
+            Caption = 'Seminar Price';
             AutoFormatType = 1;
             DataClassification = AccountData;
 
@@ -202,56 +229,63 @@ table 50110 "CSD Seminar Reg. Header"
                     if SeminarRegLine.FindSet(false) then
                         if Confirm(Text005, false,
                              FieldCaption("Seminar Price"),
-                             SeminarRegLine.TableCaption)
+                             SeminarRegLine.TableCaption())
                         then begin
                             repeat
                                 SeminarRegLine.Validate("Seminar Price", "Seminar Price");
                                 SeminarRegLine.Modify();
-                            until SeminarRegLine.next = 0;
-                            modify;
+                            until SeminarRegLine.next() = 0;
+                            Modify();
                         end;
                 end;
             end;
         }
-        field(20; "Gen. Prod. Posting Group"; Code[10])
+        Field(20; "Gen. Prod. Posting Group"; Code[10])
         {
+            Caption = 'Gen. Prod. Posting Group';
             TableRelation = "Gen. Product Posting Group".Code;
             DataClassification = AccountData;
         }
-        field(21; "VAT Prod. Posting Group"; Code[10])
+        Field(21; "VAT Prod. Posting Group"; Code[10])
         {
+            Caption = 'VAT Prod. Posting Group';
             TableRelation = "VAT Product Posting Group".Code;
             DataClassification = AccountData;
         }
-        field(22; Comment; Boolean)
+        Field(22; Comment; Boolean)
         {
+            Caption = 'Comment';
             CalcFormula = Exist("Comment Line" where("Table Name" = const("CSD Seminar Registration"),
                                                               "No." = Field("No.")));
             Editable = false;
             FieldClass = FlowField;
         }
-        field(23; "Posting Date"; Date)
+        Field(23; "Posting Date"; Date)
         {
+            Caption = 'Posting Date';
             DataClassification = AccountData;
         }
-
-        field(24; "Document Date"; Date)
+        Field(24; "Document Date"; Date)
         {
+            Caption = 'Document Date';
             DataClassification = AccountData;
         }
-        field(25; "Reason Code"; Code[10])
+        Field(25; "Reason Code"; Code[10])
         {
+            Caption = 'Reason Code';
             TableRelation = "Reason Code".Code;
             DataClassification = AccountData;
         }
-        field(26; "No. Series"; Code[10])
+        Field(26; "No. Series"; Code[10])
         {
+            Caption = 'No. Series';
             Editable = false;
             TableRelation = "No. Series".Code;
             DataClassification = AccountData;
         }
-        field(27; "Posting No. Series"; Code[10])
+        Field(27; "Posting No. Series"; Code[10])
         {
+            Caption = 'Posting No. Series';
             TableRelation = "No. Series".Code;
             DataClassification = AccountData;
 
@@ -266,9 +300,8 @@ table 50110 "CSD Seminar Reg. Header"
 #else
                 if NoSeriesMgt.LookupSeries(SeminarSetup."Posted Seminar Reg. Nos.", SeminarRegHeader."Posting No. Series")
 #endif
-                  then begin
+                then
                     VALIDATE("Posting No. Series");
-                end;
                 Rec := SeminarRegHeader;
             end;
 
@@ -287,11 +320,17 @@ table 50110 "CSD Seminar Reg. Header"
                 TestField("Posting No.", '');
             end;
         }
-        field(28; "Posting No."; Code[20])
+        Field(28; "Posting No."; Code[20])
         {
+            Caption = 'Posting No.';
             DataClassification = AccountData;
         }
-
+        field(40; "No. Printed"; Integer)
+        {
+            Caption = 'No. Printed';
+            Editable = false;
+            DataClassification = AccountData;
+        }
     }
 
     keys
@@ -327,27 +366,29 @@ table 50110 "CSD Seminar Reg. Header"
 
     trigger OnDelete();
     begin
+        if (CurrFieldNo > 0) then
+            TestField(Status, Status::Canceled);
         SeminarRegLine.Reset();
         SeminarRegLine.SetRange("Document No.", "No.");
         SeminarRegLine.SetRange(Registered, true);
-        if SeminarRegLine.find('-') then
+        if SeminarRegLine.Find('-') then
             Error(
-              Text001,
-              SeminarRegLine.TableCaption,
-              SeminarRegLine.FieldCaption(Registered),
-              true);
+            Text001,
+            SeminarRegLine.TableCaption(),
+            SeminarRegLine.FieldCaption(Registered),
+            true);
         SeminarRegLine.SetRange(Registered);
-        SeminarRegLine.DeleteAll(true);
+        SeminarRegLine.deleteALL(true);
 
         SeminarCharge.Reset();
         SeminarCharge.SetRange("Document No.", "No.");
         if not SeminarCharge.IsEmpty() then
-            Error(Text006, SeminarCharge.TableCaption);
+            Error(Text006, SeminarCharge.TableCaption());
 
         SeminarCommentLine.Reset();
         SeminarCommentLine.SetRange("Table Name", SeminarCommentLine."Table Name"::"CSD Seminar Registration");
         SeminarCommentLine.SetRange("No.", "No.");
-        SeminarCommentLine.Deleteall();
+        SeminarCommentLine.deleteALL();
     end;
 
     trigger OnInsert();
@@ -364,14 +405,23 @@ table 50110 "CSD Seminar Reg. Header"
             NoSeriesMgt.InitSeries(SeminarSetup."Seminar Registration Nos.", xRec."No. Series", 0D, "No.", "No. Series");
 #endif
         end;
+        initrecord();
+        // >> Lab 8-1
+        if GetFilter("Seminar No.") <> '' then
+            if GetRangeMin("Seminar No.") = GetRangeMax("Seminar No.") then
+                Validate("Seminar No.", GetRangeMin("Seminar No."));
+        // << Lab 8-1
+    end;
 
+    local procedure InitRecord();
+    begin
         if "Posting Date" = 0D then
-            "Posting Date" := Workdate();
-        "Document Date" := Workdate();
+            "Posting Date" := WorkDate();
+        "Document Date" := WorkDate();
         SeminarSetup.Get();
 #if CLEAN25
         if NoSeries.IsAutomatic(SeminarSetup."Posted Seminar Reg. Nos.") then
-            "Posting No. Series" := SeminarSetup."Posted Seminar Reg. Nos.";
+                            "Posting No. Series" := SeminarSetup."Posted Seminar Reg. Nos.";
 #else
         NoSeriesMgt.SetDefaultSeries("Posting No. Series", SeminarSetup."Posted Seminar Reg. Nos.");
 #endif
@@ -398,5 +448,13 @@ table 50110 "CSD Seminar Reg. Header"
         end;
 #endif
     end;
+
+    procedure SetAllowDelete(inAllowDelete: Boolean);
+    begin
+        AllowDelete := inAllowDelete;
+    end;
+
+    var
+        AllowDelete: Boolean;
 }
 

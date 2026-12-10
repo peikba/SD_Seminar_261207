@@ -4,7 +4,9 @@ page 50113 "CSD Seminar Registration List"
     //   Chapter 6 - Lab 3
     //     - Created new page
     //   Chapter 7 - Lab 5-8
-    //     - Added Post Action  
+    //     - Added Post Action 
+    //   Chapter 9 - Lab 5-8
+    //     - Added Post Acti
 
     Caption = 'Seminar Registration List';
     CardPageID = "CSD Seminar Registration";
@@ -79,14 +81,7 @@ page 50113 "CSD Seminar Registration List"
                     Image = Comment;
                     RunObject = Page "Comment Sheet";
                     RunPageLink = "No." = Field("No.");
-                    RunPageView = where("Table Name" = Const("CSD Seminar Registration"));
-                    ApplicationArea = All;
-                }
-                action("Import Courses")
-                {
-                    Caption = 'Import Courses';
-                    Image = Import;
-                    RunObject = Codeunit "CSD Import Courses Rest";
+                    RunPageView = where("Table Name" = const("CSD Seminar Registration"));
                     ApplicationArea = All;
                 }
                 action("Charges")
@@ -107,6 +102,22 @@ page 50113 "CSD Seminar Registration List"
                     ShortcutKey = F9;
                     RunObject = codeunit "CSD Seminar-Post (Yes/No)";
                     ApplicationArea = All;
+                }
+                action("Print")
+                {
+                    Caption = 'Print';
+                    Image = Print;
+                    Promoted = true;
+
+                    PromotedCategory = Process;
+                    ApplicationArea = All;
+
+                    trigger OnAction();
+                    var
+                        SeminarReportSelection: Record "CSD Seminar Report Selections";
+                    begin
+                        SeminarReportSelection.PrintReportSelection(SeminarReportSelection.Usage::Registration, Rec);
+                    end;
                 }
             }
         }

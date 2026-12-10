@@ -20,7 +20,6 @@ page 50110 "CSD Seminar Registration"
                 {
                     AssistEdit = true;
                     ApplicationArea = All;
-
                     trigger OnAssistEdit();
                     begin
                         if Rec.AssistEdit(xRec) then
@@ -196,6 +195,21 @@ page 50110 "CSD Seminar Registration"
                 begin
                     Codeunit.Run(codeunit::"CSD Seminar-Post (Yes/No)", Rec);
                     CurrPage.Update(false);
+                end;
+            }
+            action("Print")
+            {
+                Caption = 'Print';
+                Image = Print;
+                Promoted = true;
+
+                PromotedCategory = Process;
+                ApplicationArea = All;
+                trigger OnAction();
+                var
+                    SeminarReportSelection: Record "CSD Seminar Report Selections";
+                begin
+                    SeminarReportSelection.PrintReportSelection(SeminarReportSelection.Usage::Registration, Rec);
                 end;
             }
         }
